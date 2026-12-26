@@ -1,0 +1,29 @@
+name: Test published installer
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: fedora:44
+    steps:
+      - name: Install prerequisites
+        run: |
+          dnf -y install gnupg2
+          echo 'install_weak_deps=False' >> /etc/dnf/dnf.conf
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test clean install from GitHub Pages
+        shell: bash
+        run: |
+          base=https://rafaelgoulartb.github.io/rpm-heronite
+          curl -fsSL --retry 3 "$base/install.sh" -o /tmp/published.sh
+          [[ $(sha256sum install.sh | cut -d' ' -f1) == $(sha256sum /tmp/published.sh | cut -d' ' -f1) ]]
+          bash install.sh
+          version=$(curl -fsSL "$base/version")
+          installed=$(rpm -q --qf '%{VERSION}-%{RELEASE}' heronite)
+          echo "Installed heronite $installed"
+          [[ "$installed" == "${version#v}-1" ]]
+          test -x /usr/bin/heronite-rs
