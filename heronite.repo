@@ -1,0 +1,8 @@
+[heronite]
+name=Heronite
+baseurl=https://rafaelgoulartb.github.io/rpm-heronite/$basearch/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://rafaelgoulartb.github.io/rpm-heronite/heronite.asc
+metadata_expire=1h
